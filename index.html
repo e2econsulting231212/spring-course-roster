@@ -1,0 +1,557 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>端到端春季流程公开课同学录</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px 16px;
+        }
+        
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+        }
+        
+        .header {
+            text-align: center;
+            padding: 30px 20px;
+            background: rgba(255,255,255,0.95);
+            border-radius: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.15);
+        }
+        
+        .header h1 {
+            font-size: 24px;
+            color: #333;
+            margin-bottom: 8px;
+            font-weight: 700;
+        }
+        
+        .header .subtitle {
+            font-size: 14px;
+            color: #888;
+            margin-bottom: 16px;
+        }
+        
+        .stats {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+        }
+        
+        .stat-item {
+            text-align: center;
+        }
+        
+        .stat-number {
+            font-size: 32px;
+            font-weight: 700;
+            color: #667eea;
+        }
+        
+        .stat-label {
+            font-size: 12px;
+            color: #999;
+            margin-top: 4px;
+        }
+        
+        .tabs {
+            display: flex;
+            background: rgba(255,255,255,0.95);
+            border-radius: 16px;
+            padding: 6px;
+            margin-bottom: 16px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+        }
+        
+        .tab {
+            flex: 1;
+            padding: 12px 8px;
+            text-align: center;
+            font-size: 13px;
+            color: #666;
+            cursor: pointer;
+            border-radius: 12px;
+            transition: all 0.3s ease;
+            font-weight: 500;
+        }
+        
+        .tab.active {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+        }
+        
+        .tab:hover:not(.active) {
+            background: #f5f5f5;
+        }
+        
+        .day-section {
+            display: none;
+        }
+        
+        .day-section.active {
+            display: block;
+            animation: fadeIn 0.3s ease;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .day-header {
+            background: rgba(255,255,255,0.95);
+            border-radius: 16px;
+            padding: 20px;
+            margin-bottom: 16px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+        }
+        
+        .day-title {
+            font-size: 18px;
+            font-weight: 700;
+            color: #333;
+            margin-bottom: 4px;
+        }
+        
+        .day-date {
+            font-size: 13px;
+            color: #667eea;
+        }
+        
+        .day-count {
+            display: inline-block;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            margin-top: 10px;
+        }
+        
+        .card {
+            background: rgba(255,255,255,0.95);
+            border-radius: 12px;
+            padding: 16px;
+            margin-bottom: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.06);
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            transition: transform 0.2s ease;
+        }
+        
+        .card:hover {
+            transform: translateX(4px);
+        }
+        
+        .avatar {
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 18px;
+            font-weight: 600;
+            flex-shrink: 0;
+        }
+        
+        .info {
+            flex: 1;
+            min-width: 0;
+        }
+        
+        .name {
+            font-size: 16px;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 4px;
+        }
+        
+        .company {
+            font-size: 13px;
+            color: #888;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        
+        .company-tag {
+            display: inline-block;
+            background: #f0f2ff;
+            color: #667eea;
+            padding: 2px 10px;
+            border-radius: 12px;
+            font-size: 12px;
+        }
+        
+        .summary-section {
+            background: rgba(255,255,255,0.95);
+            border-radius: 20px;
+            padding: 24px;
+            margin-top: 20px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+        }
+        
+        .summary-title {
+            font-size: 18px;
+            font-weight: 700;
+            color: #333;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+        
+        .company-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+        }
+        
+        .company-item {
+            background: #f8f9ff;
+            border-radius: 10px;
+            padding: 12px;
+            text-align: center;
+        }
+        
+        .company-name {
+            font-size: 13px;
+            color: #333;
+            font-weight: 500;
+            margin-bottom: 4px;
+            line-height: 1.3;
+        }
+        
+        .company-count {
+            font-size: 11px;
+            color: #667eea;
+        }
+        
+        .footer {
+            text-align: center;
+            padding: 30px 20px;
+            color: rgba(255,255,255,0.8);
+            font-size: 12px;
+        }
+        
+        .footer a {
+            color: white;
+            text-decoration: none;
+        }
+        
+        /* 分享按钮 */
+        .share-tip {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: rgba(0,0,0,0.8);
+            color: white;
+            padding: 16px;
+            text-align: center;
+            font-size: 14px;
+            display: none;
+        }
+        
+        .share-tip.show {
+            display: block;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>端到端春季流程公开课同学录</h1>
+            <div class="subtitle">深圳站 · AI+流程管理</div>
+            <div class="stats">
+                <div class="stat-item">
+                    <div class="stat-number">75</div>
+                    <div class="stat-label">学员</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-number">34</div>
+                    <div class="stat-label">企业</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-number">4</div>
+                    <div class="stat-label">天课程</div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="tabs">
+            <div class="tab active" onclick="showDay('day1')">第一天</div>
+            <div class="tab" onclick="showDay('day2')">第二天</div>
+            <div class="tab" onclick="showDay('day3')">第三天</div>
+            <div class="tab" onclick="showDay('day4')">第四天</div>
+            <div class="tab" onclick="showDay('summary')">汇总</div>
+        </div>
+        
+        <!-- 第一天 -->
+        <div id="day1" class="day-section active">
+            <div class="day-header">
+                <div class="day-title">流程架构规划</div>
+                <div class="day-date">3月26日 · 星期四</div>
+                <span class="day-count">22位学员</span>
+            </div>
+            <div class="cards">
+                <div class="card"><div class="avatar">齐</div><div class="info"><div class="name">齐婕</div><span class="company-tag">晶科能源</span></div></div>
+                <div class="card"><div class="avatar">高</div><div class="info"><div class="name">高建敏</div><span class="company-tag">晶科能源</span></div></div>
+                <div class="card"><div class="avatar">袁</div><div class="info"><div class="name">袁咪</div><span class="company-tag">四川川恒控股集团</span></div></div>
+                <div class="card"><div class="avatar">邓</div><div class="info"><div class="name">邓淼</div><span class="company-tag">传音控股</span></div></div>
+                <div class="card"><div class="avatar">杨</div><div class="info"><div class="name">杨贺雯</div><span class="company-tag">传音控股</span></div></div>
+                <div class="card"><div class="avatar">黄</div><div class="info"><div class="name">黄活</div><span class="company-tag">瑞高海运</span></div></div>
+                <div class="card"><div class="avatar">石</div><div class="info"><div class="name">石宏亮</div><span class="company-tag">瑞高海运</span></div></div>
+                <div class="card"><div class="avatar">赫</div><div class="info"><div class="name">赫磊</div><span class="company-tag">瑞高海运</span></div></div>
+                <div class="card"><div class="avatar">陈</div><div class="info"><div class="name">陈育俊</div><span class="company-tag">瑞高海运</span></div></div>
+                <div class="card"><div class="avatar">周</div><div class="info"><div class="name">周正纲</div><span class="company-tag">瑞高海运</span></div></div>
+                <div class="card"><div class="avatar">官</div><div class="info"><div class="name">官盼萍</div><span class="company-tag">科大讯飞</span></div></div>
+                <div class="card"><div class="avatar">孙</div><div class="info"><div class="name">孙鹏</div><span class="company-tag">科大讯飞</span></div></div>
+                <div class="card"><div class="avatar">李</div><div class="info"><div class="name">李戈</div><span class="company-tag">四川汇金商贸</span></div></div>
+                <div class="card"><div class="avatar">徐</div><div class="info"><div class="name">徐君</div><span class="company-tag">丰尚</span></div></div>
+                <div class="card"><div class="avatar">康</div><div class="info"><div class="name">康湘华</div><span class="company-tag">康臣药业</span></div></div>
+                <div class="card"><div class="avatar">周</div><div class="info"><div class="name">周仲秋</div><span class="company-tag">康臣药业</span></div></div>
+                <div class="card"><div class="avatar">张</div><div class="info"><div class="name">张喜娟</div><span class="company-tag">东软集团</span></div></div>
+                <div class="card"><div class="avatar">张</div><div class="info"><div class="name">张丽欣</div><span class="company-tag">东软集团</span></div></div>
+                <div class="card"><div class="avatar">罗</div><div class="info"><div class="name">罗子佩</div><span class="company-tag">东莞思泉新材料</span></div></div>
+                <div class="card"><div class="avatar">沈</div><div class="info"><div class="name">沈勇</div><span class="company-tag">东莞思泉新材料</span></div></div>
+                <div class="card"><div class="avatar">钟</div><div class="info"><div class="name">钟剑辉</div><span class="company-tag">新锦成</span></div></div>
+                <div class="card"><div class="avatar">余</div><div class="info"><div class="name">余彦录</div><span class="company-tag">瑞德丰</span></div></div>
+            </div>
+        </div>
+        
+        <!-- 第二天 -->
+        <div id="day2" class="day-section">
+            <div class="day-header">
+                <div class="day-title">流程型组织建设</div>
+                <div class="day-date">3月27日 · 星期五</div>
+                <span class="day-count">25位学员</span>
+            </div>
+            <div class="cards">
+                <div class="card"><div class="avatar">齐</div><div class="info"><div class="name">齐婕</div><span class="company-tag">晶科能源</span></div></div>
+                <div class="card"><div class="avatar">高</div><div class="info"><div class="name">高建敏</div><span class="company-tag">晶科能源</span></div></div>
+                <div class="card"><div class="avatar">袁</div><div class="info"><div class="name">袁咪</div><span class="company-tag">四川川恒控股集团</span></div></div>
+                <div class="card"><div class="avatar">邓</div><div class="info"><div class="name">邓淼</div><span class="company-tag">传音控股</span></div></div>
+                <div class="card"><div class="avatar">杨</div><div class="info"><div class="name">杨贺雯</div><span class="company-tag">传音控股</span></div></div>
+                <div class="card"><div class="avatar">黄</div><div class="info"><div class="name">黄活</div><span class="company-tag">瑞高海运</span></div></div>
+                <div class="card"><div class="avatar">石</div><div class="info"><div class="name">石宏亮</div><span class="company-tag">瑞高海运</span></div></div>
+                <div class="card"><div class="avatar">赫</div><div class="info"><div class="name">赫磊</div><span class="company-tag">瑞高海运</span></div></div>
+                <div class="card"><div class="avatar">陈</div><div class="info"><div class="name">陈浩</div><span class="company-tag">瑞高海运</span></div></div>
+                <div class="card"><div class="avatar">何</div><div class="info"><div class="name">何孝华</div><span class="company-tag">瑞高海运</span></div></div>
+                <div class="card"><div class="avatar">官</div><div class="info"><div class="name">官盼萍</div><span class="company-tag">科大讯飞</span></div></div>
+                <div class="card"><div class="avatar">孙</div><div class="info"><div class="name">孙鹏</div><span class="company-tag">科大讯飞</span></div></div>
+                <div class="card"><div class="avatar">李</div><div class="info"><div class="name">李戈</div><span class="company-tag">四川汇金商贸</span></div></div>
+                <div class="card"><div class="avatar">吴</div><div class="info"><div class="name">吴迪</div><span class="company-tag">丰尚</span></div></div>
+                <div class="card"><div class="avatar">徐</div><div class="info"><div class="name">徐君</div><span class="company-tag">丰尚</span></div></div>
+                <div class="card"><div class="avatar">唐</div><div class="info"><div class="name">唐琉</div><span class="company-tag">广州白云机场建设</span></div></div>
+                <div class="card"><div class="avatar">刘</div><div class="info"><div class="name">刘相池</div><span class="company-tag">上海企源科技</span></div></div>
+                <div class="card"><div class="avatar">张</div><div class="info"><div class="name">张喜娟</div><span class="company-tag">东软集团</span></div></div>
+                <div class="card"><div class="avatar">张</div><div class="info"><div class="name">张丽欣</div><span class="company-tag">东软集团</span></div></div>
+                <div class="card"><div class="avatar">陈</div><div class="info"><div class="name">陈思琪</div><span class="company-tag">新锦成</span></div></div>
+                <div class="card"><div class="avatar">钟</div><div class="info"><div class="name">钟剑辉</div><span class="company-tag">新锦成</span></div></div>
+                <div class="card"><div class="avatar">李</div><div class="info"><div class="name">李雷雨</div><span class="company-tag">高新兴科技集团</span></div></div>
+                <div class="card"><div class="avatar">余</div><div class="info"><div class="name">余彦录</div><span class="company-tag">瑞德丰</span></div></div>
+                <div class="card"><div class="avatar">于</div><div class="info"><div class="name">于丹</div><span class="company-tag">箭牌</span></div></div>
+                <div class="card"><div class="avatar">张</div><div class="info"><div class="name">张小灵</div><span class="company-tag">箭牌</span></div></div>
+            </div>
+        </div>
+        
+        <!-- 第三天 -->
+        <div id="day3" class="day-section">
+            <div class="day-header">
+                <div class="day-title">IT架构规划</div>
+                <div class="day-date">3月28日 · 星期六</div>
+                <span class="day-count">29位学员</span>
+            </div>
+            <div class="cards">
+                <div class="card"><div class="avatar">高</div><div class="info"><div class="name">高建敏</div><span class="company-tag">晶科能源</span></div></div>
+                <div class="card"><div class="avatar">袁</div><div class="info"><div class="name">袁咪</div><span class="company-tag">四川川恒控股集团</span></div></div>
+                <div class="card"><div class="avatar">邓</div><div class="info"><div class="name">邓淼</div><span class="company-tag">传音控股</span></div></div>
+                <div class="card"><div class="avatar">杨</div><div class="info"><div class="name">杨贺雯</div><span class="company-tag">传音控股</span></div></div>
+                <div class="card"><div class="avatar">谢</div><div class="info"><div class="name">谢火琼</div><span class="company-tag">联宇物流</span></div></div>
+                <div class="card"><div class="avatar">刘</div><div class="info"><div class="name">刘欣琳</div><span class="company-tag">深科技</span></div></div>
+                <div class="card"><div class="avatar">辛</div><div class="info"><div class="name">辛艳霞</div><span class="company-tag">深科技</span></div></div>
+                <div class="card"><div class="avatar">肖</div><div class="info"><div class="name">肖飞</div><span class="company-tag">解码生物</span></div></div>
+                <div class="card"><div class="avatar">官</div><div class="info"><div class="name">官盼萍</div><span class="company-tag">科大讯飞</span></div></div>
+                <div class="card"><div class="avatar">孙</div><div class="info"><div class="name">孙鹏</div><span class="company-tag">科大讯飞</span></div></div>
+                <div class="card"><div class="avatar">李</div><div class="info"><div class="name">李戈</div><span class="company-tag">四川汇金商贸</span></div></div>
+                <div class="card"><div class="avatar">吴</div><div class="info"><div class="name">吴迪</div><span class="company-tag">丰尚</span></div></div>
+                <div class="card"><div class="avatar">徐</div><div class="info"><div class="name">徐君</div><span class="company-tag">丰尚</span></div></div>
+                <div class="card"><div class="avatar">刘</div><div class="info"><div class="name">刘相池</div><span class="company-tag">上海企源科技</span></div></div>
+                <div class="card"><div class="avatar">张</div><div class="info"><div class="name">张喜娟</div><span class="company-tag">东软集团</span></div></div>
+                <div class="card"><div class="avatar">张</div><div class="info"><div class="name">张丽欣</div><span class="company-tag">东软集团</span></div></div>
+                <div class="card"><div class="avatar">罗</div><div class="info"><div class="name">罗子佩</div><span class="company-tag">东莞思泉新材料</span></div></div>
+                <div class="card"><div class="avatar">沈</div><div class="info"><div class="name">沈勇</div><span class="company-tag">东莞思泉新材料</span></div></div>
+                <div class="card"><div class="avatar">钟</div><div class="info"><div class="name">钟剑辉</div><span class="company-tag">新锦成</span></div></div>
+                <div class="card"><div class="avatar">李</div><div class="info"><div class="name">李雷雨</div><span class="company-tag">高新兴科技集团</span></div></div>
+                <div class="card"><div class="avatar">余</div><div class="info"><div class="name">余彦录</div><span class="company-tag">瑞德丰</span></div></div>
+                <div class="card"><div class="avatar">姚</div><div class="info"><div class="name">姚跃明</div><span class="company-tag">瑞德丰</span></div></div>
+                <div class="card"><div class="avatar">罗</div><div class="info"><div class="name">罗小华</div><span class="company-tag">瑞德丰</span></div></div>
+                <div class="card"><div class="avatar">王</div><div class="info"><div class="name">王葱</div><span class="company-tag">AMT</span></div></div>
+                <div class="card"><div class="avatar">李</div><div class="info"><div class="name">李沿岑</div><span class="company-tag">箭牌</span></div></div>
+                <div class="card"><div class="avatar">黄</div><div class="info"><div class="name">黄钻颜</div><span class="company-tag">箭牌</span></div></div>
+                <div class="card"><div class="avatar">于</div><div class="info"><div class="name">于丹</div><span class="company-tag">箭牌</span></div></div>
+                <div class="card"><div class="avatar">张</div><div class="info"><div class="name">张小灵</div><span class="company-tag">箭牌</span></div></div>
+                <div class="card"><div class="avatar">柴</div><div class="info"><div class="name">柴哲</div><span class="company-tag">天合光能</span></div></div>
+            </div>
+        </div>
+        
+        <!-- 第四天 -->
+        <div id="day4" class="day-section">
+            <div class="day-header">
+                <div class="day-title">AI课程</div>
+                <div class="day-date">3月29日 · 星期日</div>
+                <span class="day-count">61位学员</span>
+            </div>
+            <div class="cards">
+                <div class="card"><div class="avatar">齐</div><div class="info"><div class="name">齐婕</div><span class="company-tag">晶科能源</span></div></div>
+                <div class="card"><div class="avatar">王</div><div class="info"><div class="name">王娜</div><span class="company-tag">晶科能源</span></div></div>
+                <div class="card"><div class="avatar">廖</div><div class="info"><div class="name">廖济堂</div><span class="company-tag">晶科能源</span></div></div>
+                <div class="card"><div class="avatar">李</div><div class="info"><div class="name">李瑞雪子</div><span class="company-tag">晶科能源</span></div></div>
+                <div class="card"><div class="avatar">高</div><div class="info"><div class="name">高建敏</div><span class="company-tag">晶科能源</span></div></div>
+                <div class="card"><div class="avatar">郝</div><div class="info"><div class="name">郝林松</div><span class="company-tag">晶科能源</span></div></div>
+                <div class="card"><div class="avatar">袁</div><div class="info"><div class="name">袁咪</div><span class="company-tag">四川川恒控股集团</span></div></div>
+                <div class="card"><div class="avatar">华</div><div class="info"><div class="name">华婧予</div><span class="company-tag">云南白药</span></div></div>
+                <div class="card"><div class="avatar">丁</div><div class="info"><div class="name">丁绍适</div><span class="company-tag">云南白药</span></div></div>
+                <div class="card"><div class="avatar">邓</div><div class="info"><div class="name">邓淼</div><span class="company-tag">传音控股</span></div></div>
+                <div class="card"><div class="avatar">杨</div><div class="info"><div class="name">杨贺雯</div><span class="company-tag">传音控股</span></div></div>
+                <div class="card"><div class="avatar">余</div><div class="info"><div class="name">余焯焜</div><span class="company-tag">伊之密</span></div></div>
+                <div class="card"><div class="avatar">刘</div><div class="info"><div class="name">刘春连</div><span class="company-tag">伊之密</span></div></div>
+                <div class="card"><div class="avatar">胡</div><div class="info"><div class="name">胡慧梅</div><span class="company-tag">伊之密</span></div></div>
+                <div class="card"><div class="avatar">陈</div><div class="info"><div class="name">陈坚</div><span class="company-tag">伊之密</span></div></div>
+                <div class="card"><div class="avatar">陈</div><div class="info"><div class="name">陈绮琪</div><span class="company-tag">伊之密</span></div></div>
+                <div class="card"><div class="avatar">王</div><div class="info"><div class="name">王斌</div><span class="company-tag">伊之密</span></div></div>
+                <div class="card"><div class="avatar">谢</div><div class="info"><div class="name">谢火琼</div><span class="company-tag">联宇物流</span></div></div>
+                <div class="card"><div class="avatar">张</div><div class="info"><div class="name">张书维</div><span class="company-tag">德赛西威</span></div></div>
+                <div class="card"><div class="avatar">刘</div><div class="info"><div class="name">刘欣琳</div><span class="company-tag">深科技</span></div></div>
+                <div class="card"><div class="avatar">辛</div><div class="info"><div class="name">辛艳霞</div><span class="company-tag">深科技</span></div></div>
+                <div class="card"><div class="avatar">肖</div><div class="info"><div class="name">肖飞</div><span class="company-tag">解码生物</span></div></div>
+                <div class="card"><div class="avatar">官</div><div class="info"><div class="name">官盼萍</div><span class="company-tag">科大讯飞</span></div></div>
+                <div class="card"><div class="avatar">孙</div><div class="info"><div class="name">孙鹏</div><span class="company-tag">科大讯飞</span></div></div>
+                <div class="card"><div class="avatar">王</div><div class="info"><div class="name">王月莹</div><span class="company-tag">金发科技</span></div></div>
+                <div class="card"><div class="avatar">阮</div><div class="info"><div class="name">阮睿达</div><span class="company-tag">金发科技</span></div></div>
+                <div class="card"><div class="avatar">李</div><div class="info"><div class="name">李戈</div><span class="company-tag">四川汇金商贸</span></div></div>
+                <div class="card"><div class="avatar">殷</div><div class="info"><div class="name">殷淑琼</div><span class="company-tag">个人参加</span></div></div>
+                <div class="card"><div class="avatar">蔡</div><div class="info"><div class="name">蔡汶丹</div><span class="company-tag">朗坤科技</span></div></div>
+                <div class="card"><div class="avatar">李</div><div class="info"><div class="name">李平萍</div><span class="company-tag">朗坤科技</span></div></div>
+                <div class="card"><div class="avatar">于</div><div class="info"><div class="name">于海燕</div><span class="company-tag">朗坤科技</span></div></div>
+                <div class="card"><div class="avatar">王</div><div class="info"><div class="name">王松</div><span class="company-tag">朗坤科技</span></div></div>
+                <div class="card"><div class="avatar">王</div><div class="info"><div class="name">王雅佩</div><span class="company-tag">深圳华熠网络</span></div></div>
+                <div class="card"><div class="avatar">李</div><div class="info"><div class="name">李子现</div><span class="company-tag">华帝股份</span></div></div>
+                <div class="card"><div class="avatar">吴</div><div class="info"><div class="name">吴迪</div><span class="company-tag">丰尚</span></div></div>
+                <div class="card"><div class="avatar">徐</div><div class="info"><div class="name">徐君</div><span class="company-tag">丰尚</span></div></div>
+                <div class="card"><div class="avatar">蔡</div><div class="info"><div class="name">蔡继逊</div><span class="company-tag">丰尚</span></div></div>
+                <div class="card"><div class="avatar">齐</div><div class="info"><div class="name">齐涛</div><span class="company-tag">上海企源科技</span></div></div>
+                <div class="card"><div class="avatar">谭</div><div class="info"><div class="name">谭卓伟</div><span class="company-tag">索明信息</span></div></div>
+                <div class="card"><div class="avatar">易</div><div class="info"><div class="name">易官华</div><span class="company-tag">企捷科技</span></div></div>
+                <div class="card"><div class="avatar">张</div><div class="info"><div class="name">张喜娟</div><span class="company-tag">东软集团</span></div></div>
+                <div class="card"><div class="avatar">张</div><div class="info"><div class="name">张丽欣</div><span class="company-tag">东软集团</span></div></div>
+                <div class="card"><div class="avatar">陈</div><div class="info"><div class="name">陈思琪</div><span class="company-tag">新锦成</span></div></div>
+                <div class="card"><div class="avatar">钟</div><div class="info"><div class="name">钟剑辉</div><span class="company-tag">新锦成</span></div></div>
+                <div class="card"><div class="avatar">李</div><div class="info"><div class="name">李雷雨</div><span class="company-tag">高新兴科技集团</span></div></div>
+                <div class="card"><div class="avatar">余</div><div class="info"><div class="name">余彦录</div><span class="company-tag">瑞德丰</span></div></div>
+                <div class="card"><div class="avatar">姚</div><div class="info"><div class="name">姚跃明</div><span class="company-tag">瑞德丰</span></div></div>
+                <div class="card"><div class="avatar">周</div><div class="info"><div class="name">周丹</div><span class="company-tag">HC</span></div></div>
+                <div class="card"><div class="avatar">王</div><div class="info"><div class="name">王葱</div><span class="company-tag">AMT</span></div></div>
+                <div class="card"><div class="avatar">吴</div><div class="info"><div class="name">吴平洋</div><span class="company-tag">金蝶</span></div></div>
+                <div class="card"><div class="avatar">孙</div><div class="info"><div class="name">孙成程</div><span class="company-tag">金蝶</span></div></div>
+                <div class="card"><div class="avatar">李</div><div class="info"><div class="name">李健铭</div><span class="company-tag">金蝶</span></div></div>
+                <div class="card"><div class="avatar">郑</div><div class="info"><div class="name">郑圣天</div><span class="company-tag">金蝶</span></div></div>
+                <div class="card"><div class="avatar">温</div><div class="info"><div class="name">温一锋</div><span class="company-tag">金蝶</span></div></div>
+                <div class="card"><div class="avatar">李</div><div class="info"><div class="name">李沿岑</div><span class="company-tag">箭牌</span></div></div>
+                <div class="card"><div class="avatar">黄</div><div class="info"><div class="name">黄钻颜</div><span class="company-tag">箭牌</span></div></div>
+                <div class="card"><div class="avatar">于</div><div class="info"><div class="name">于丹</div><span class="company-tag">箭牌</span></div></div>
+                <div class="card"><div class="avatar">张</div><div class="info"><div class="name">张小灵</div><span class="company-tag">箭牌</span></div></div>
+                <div class="card"><div class="avatar">王</div><div class="info"><div class="name">王依淳</div><span class="company-tag">金发科技</span></div></div>
+                <div class="card"><div class="avatar">杨</div><div class="info"><div class="name">杨冬群</div><span class="company-tag">金发科技</span></div></div>
+                <div class="card"><div class="avatar">柴</div><div class="info"><div class="name">柴哲</div><span class="company-tag">天合光能</span></div></div>
+            </div>
+        </div>
+        
+        <!-- 汇总 -->
+        <div id="summary" class="day-section">
+            <div class="summary-section">
+                <div class="summary-title">端到端春季流程公开课 · 参与企业 (34家)</div>
+                <div class="company-grid">
+                    <div class="company-item"><div class="company-name">晶科能源</div><div class="company-count">6人</div></div>
+                    <div class="company-item"><div class="company-name">瑞高海运</div><div class="company-count">6人</div></div>
+                    <div class="company-item"><div class="company-name">伊之密</div><div class="company-count">6人</div></div>
+                    <div class="company-item"><div class="company-name">金蝶</div><div class="company-count">5人</div></div>
+                    <div class="company-item"><div class="company-name">箭牌</div><div class="company-count">5人</div></div>
+                    <div class="company-item"><div class="company-name">丰尚</div><div class="company-count">4人</div></div>
+                    <div class="company-item"><div class="company-name">瑞德丰</div><div class="company-count">4人</div></div>
+                    <div class="company-item"><div class="company-name">朗坤科技</div><div class="company-count">4人</div></div>
+                    <div class="company-item"><div class="company-name">金发科技</div><div class="company-count">4人</div></div>
+                    <div class="company-item"><div class="company-name">传音控股</div><div class="company-count">2人</div></div>
+                    <div class="company-item"><div class="company-name">科大讯飞</div><div class="company-count">2人</div></div>
+                    <div class="company-item"><div class="company-name">东软集团</div><div class="company-count">2人</div></div>
+                    <div class="company-item"><div class="company-name">新锦成</div><div class="company-count">2人</div></div>
+                    <div class="company-item"><div class="company-name">深科技</div><div class="company-count">2人</div></div>
+                    <div class="company-item"><div class="company-name">东莞思泉新材料</div><div class="company-count">2人</div></div>
+                    <div class="company-item"><div class="company-name">康臣药业</div><div class="company-count">2人</div></div>
+                    <div class="company-item"><div class="company-name">云南白药</div><div class="company-count">2人</div></div>
+                    <div class="company-item"><div class="company-name">四川川恒控股集团</div><div class="company-count">1人</div></div>
+                    <div class="company-item"><div class="company-name">四川汇金商贸</div><div class="company-count">1人</div></div>
+                    <div class="company-item"><div class="company-name">联宇物流</div><div class="company-count">1人</div></div>
+                    <div class="company-item"><div class="company-name">德赛西威</div><div class="company-count">1人</div></div>
+                    <div class="company-item"><div class="company-name">解码生物</div><div class="company-count">1人</div></div>
+                    <div class="company-item"><div class="company-name">高新兴科技集团</div><div class="company-count">1人</div></div>
+                    <div class="company-item"><div class="company-name">天合光能</div><div class="company-count">1人</div></div>
+                    <div class="company-item"><div class="company-name">AMT</div><div class="company-count">1人</div></div>
+                    <div class="company-item"><div class="company-name">个人参加</div><div class="company-count">1人</div></div>
+                    <div class="company-item"><div class="company-name">华帝股份</div><div class="company-count">1人</div></div>
+                    <div class="company-item"><div class="company-name">上海企源科技</div><div class="company-count">1人</div></div>
+                    <div class="company-item"><div class="company-name">索明信息</div><div class="company-count">1人</div></div>
+                    <div class="company-item"><div class="company-name">企捷科技</div><div class="company-count">1人</div></div>
+                    <div class="company-item"><div class="company-name">深圳华熠网络</div><div class="company-count">1人</div></div>
+                    <div class="company-item"><div class="company-name">广州白云机场建设</div><div class="company-count">1人</div></div>
+                    <div class="company-item"><div class="company-name">HC</div><div class="company-count">1人</div></div>
+                    <div class="company-item"><div class="company-name">其他</div><div class="company-count">若干</div></div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="footer">
+            <p>端到端管理咨询 · 2026年3月深圳站</p>
+        </div>
+    </div>
+    
+    <script>
+        function showDay(dayId) {
+            // Hide all sections
+            document.querySelectorAll('.day-section').forEach(section => {
+                section.classList.remove('active');
+            });
+            
+            // Remove active from all tabs
+            document.querySelectorAll('.tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            
+            // Show selected section
+            document.getElementById(dayId).classList.add('active');
+            
+            // Activate selected tab
+            const tabs = document.querySelectorAll('.tab');
+            const tabMap = {'day1': 0, 'day2': 1, 'day3': 2, 'day4': 3, 'summary': 4};
+            tabs[tabMap[dayId]].classList.add('active');
+        }
+    </script>
+</body>
+</html>
